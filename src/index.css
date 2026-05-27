@@ -1,0 +1,264 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Sleek Theme Palette */
+  --color-brand-blue: #3b82f6;
+  --color-brand-cyan: #06b6d4;
+  --color-brand-indigo: #6366f1;
+  --color-brand-emerald: #10b981;
+  --color-brand-orange: #f97316;
+  --color-dark-bg: #05070A;
+}
+
+/* Custom Base Styles */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-[#05070A] text-slate-200 font-sans antialiased selection:bg-blue-500/30 selection:text-white;
+    overflow-x: hidden;
+  }
+
+  /* Custom styled scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-[#05070A];
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-white/10 rounded-full border border-black/20 hover:bg-white/20 transition-colors;
+  }
+}
+
+/* Sleek Interface Design Styling Classes */
+.glass-panel {
+  @apply bg-white/5 backdrop-blur-md border border-white/5 rounded-3xl shadow-xl shadow-black/20 transition-all duration-300;
+}
+
+.glass-panel-hover {
+  @apply hover:bg-white/10 hover:border-white/10 hover:shadow-2xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300;
+}
+
+.text-gradient-primary {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-sky-300 to-orange-400;
+}
+
+.text-gradient-secondary {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-orange-400 via-amber-400 to-yellow-300;
+}
+
+.glow-indigo {
+  box-shadow: 0 0 35px -5px rgba(59, 130, 246, 0.15);
+}
+
+.glow-emerald {
+  box-shadow: 0 0 35px -5px rgba(249, 115, 22, 0.12);
+}
+
+/* Light mode global overrides */
+html.light {
+  --bg-color: #f8fafc; /* Beautiful soft slate white bg */
+  --text-primary: #0f172a; /* Slate 900 */
+  --text-secondary: #334155; /* Slate 700 */
+  --text-muted: #64748b; /* Slate 500 */
+  --text-deep: #020617; /* Slate 950 */
+  --glass-bg: rgba(255, 255, 255, 0.85); /* Clean high-contrast white glass */
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-hover-border: rgba(15, 23, 42, 0.16);
+}
+
+html.light body {
+  background-color: var(--bg-color);
+  color: var(--text-secondary);
+}
+
+/* Override background colors containing #05070A */
+html.light .bg-\[\#05070A\],
+html.light .bg-[#05070A] {
+  background-color: var(--bg-color) !important;
+}
+
+/* Ensure mobile menu and main overlays look incredibly crisp */
+html.light .bg-\[\#05070A\]\/95 {
+  background-color: rgba(241, 245, 249, 0.95) !important;
+}
+
+html.light .bg-black\/60,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-900\/30,
+html.light .bg-slate-900\/40,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950 {
+  background-color: var(--bg-color) !important;
+}
+
+/* Glass panel and inputs container adjustments */
+html.light .bg-white\/5,
+html.light .bg-white\/10,
+html.light .bg-black\/40,
+html.light .bg-white\/5\.backdrop-blur-md,
+html.light .glass-panel {
+  background-color: var(--glass-bg) !important;
+}
+
+html.light .bg-black\/50,
+html.light .bg-white\/10:hover,
+html.light .glass-panel-hover:hover {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Adjust borders from white-alpha to subtle dark-alpha */
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-slate-800\/60,
+html.light .border-slate-800\/80,
+html.light .border-slate-900 {
+  border-color: var(--glass-border) !important;
+}
+
+/* Map standard text slate levels */
+html.light .text-slate-100 {
+  color: var(--text-primary) !important;
+}
+
+html.light .text-slate-200 {
+  color: var(--text-secondary) !important;
+}
+
+html.light .text-slate-300 {
+  color: var(--text-secondary) !important;
+}
+
+html.light .text-slate-400 {
+  color: var(--text-muted) !important;
+}
+
+html.light .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+/* Map high contrast headliner text-white, exempting button tags, gradient text, active indicators, brand logo */
+html.light .text-white:not(.bg-blue-600 *):not(.bg-blue-600):not(.bg-orange-600 *):not(.bg-gradient-to-tr *):not(button):not(.bg-gradient-to-r):not(.font-display.font-extrabold) {
+  color: var(--text-deep) !important;
+}
+
+/* Forms text inputs & listings */
+html.light input, 
+html.light select, 
+html.light textarea {
+  color: var(--text-primary) !important;
+  background-color: #ffffff !important;
+  border-color: var(--glass-border) !important;
+}
+
+html.light input::placeholder, 
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Adjust scrollbars for light mode integration */
+html.light ::-webkit-scrollbar-track {
+  background-color: var(--bg-color) !important;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+  border-color: var(--bg-color) !important;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Highly visible blue and orange headings and accents in Light Mode */
+html.light .text-blue-400 {
+  color: #2563eb !important; /* High-contrast core blue */
+}
+
+html.light .text-orange-400 {
+  color: #ea580c !important; /* High-contrast core orange */
+}
+
+html.light .text-blue-500 {
+  color: #1d4ed8 !important; /* Rich deep blue */
+}
+
+html.light .text-orange-500 {
+  color: #c2410c !important; /* Rich deep orange */
+}
+
+html.light .text-indigo-400 {
+  color: #4f46e5 !important;
+}
+
+html.light .text-cyan-400 {
+  color: #0891b2 !important;
+}
+
+html.light .text-emerald-400 {
+  color: #059669 !important;
+}
+
+/* Backgrounds / Badges / Accents in Light Mode */
+html.light .bg-white\/5,
+html.light .inline-flex.bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.05) !important; /* Light accent badge background */
+}
+
+html.light .border-white\/10 {
+  border-color: rgba(15, 23, 42, 0.1) !important; /* Light high-contrast border matching the badge */
+}
+
+html.light .bg-blue-600\/15 {
+  background-color: rgba(37, 99, 235, 0.12) !important;
+}
+
+html.light .bg-orange-500\/10 {
+  background-color: rgba(234, 88, 12, 0.1) !important;
+}
+
+html.light .bg-blue-500\/10 {
+  background-color: rgba(37, 99, 235, 0.1) !important;
+}
+
+html.light .border-blue-500\/20 {
+  border-color: rgba(37, 99, 235, 0.2) !important;
+}
+
+html.light .border-orange-500\/20 {
+  border-color: rgba(234, 88, 12, 0.2) !important;
+}
+
+/* Unified heading colors for flawless theme transition */
+html.light .hero-coding-span {
+  color: var(--text-deep) !important;
+}
+
+html.light .hero-securing-span {
+  color: var(--text-deep) !important; /* Make Securing Lives bold and high contrast in Light Mode */
+}
+
+/* Also ensure matching if they want slate-500 color matching in Dark Mode */
+.hero-coding-span,
+.hero-securing-span {
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Support section headings uniformity in Light theme */
+html.light .text-slate-500.hero-securing-span {
+  color: var(--text-deep) !important;
+}
+
+
