@@ -17,7 +17,7 @@ import Testimonials from './components/Testimonials';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
-import AdminPanel from './components/AdminPanel';
+import AdminPanel from './admin/AdminPanel';
 
 import { Sparkles, ShieldCheck } from 'lucide-react';
 import { SKILLS_DATA, SERVICES_DATA, PORTFOLIO_DATA } from './data';
