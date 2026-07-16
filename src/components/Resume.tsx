@@ -2,9 +2,22 @@ import { FileText, Download, Briefcase, GraduationCap, Award, FileSpreadsheet } 
 import { motion } from 'motion/react';
 
 export default function Resume() {
-  const handlePrintCV = () => {
-    // Elegant interactive CV print trigger
-    window.print();
+  
+  const handleDownloadResume = () => {
+
+    window.open('/rajiv.pdf', '_blank');
+  
+    const link = document.createElement('a');
+  
+    link.href = '/rajiv.pdf';
+  
+    link.download = 'RAJEEV_CHANDRA_K_RESUME.pdf';
+  
+    document.body.appendChild(link);
+  
+    link.click();
+  
+    document.body.removeChild(link);
   };
 
   return (
@@ -85,9 +98,9 @@ export default function Resume() {
                     Full Stack Architect & Insurance Mitra Consultant
                   </p>
                   <p className="text-slate-400 text-xs mt-3 flex flex-wrap gap-x-4 gap-y-1">
-                    <span>📍 Bangalore / Karnataka, India</span>
-                    <span>✉️ rajivchandra8999@gmail.com</span>
-                    <span>📞 Registered Phone Support</span>
+                    <span>📍 Kottayam / Kerala, India</span>
+                    <span>✉️ rajivchandra7888@gmail.com</span>
+                    <span>📞 917902523841</span>
                   </p>
                 </div>
                 {/* Floating summary stats */}
@@ -155,6 +168,18 @@ export default function Resume() {
                       <Briefcase className="w-4 h-4 text-blue-400" /> Professional Experience
                     </h4>
                     <div className="space-y-6">
+
+                    <div>
+                        <div className="flex justify-between items-start gap-4">
+                          <span className="font-bold text-sm text-slate-200 uppercase">Investment Advisor & Insurance Mitra</span>
+                          <span className="text-[10px] font-mono text-orange-400 shrink-0 font-bold">2026 - PRESENT</span>
+                        </div>
+                        <span className="text-xs text-slate-500 block mb-2 font-bold uppercase">SBI Life Insurance Co. Ltd.</span>
+                        <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                          Performing comprehensive personal financial modeling, wealth growth setups, Child future milestones plans, and assisting policyholders with death/medical claim processing audits.
+                        </p>
+                      </div>
+
                       <div>
                         <div className="flex justify-between items-start gap-4">
                           <span className="font-bold text-sm text-slate-200 uppercase">Freelance Laravel/CI Developer</span>
@@ -163,17 +188,6 @@ export default function Resume() {
                         <span className="text-xs text-slate-500 block mb-2 font-bold uppercase">Rajeev Chandra Consulting</span>
                         <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
                           Engineering bespoke high-availability backend API layers, e-commerce checkouts, and clean admin platforms with React.js frontend interfaces. Optimize complex SQL databases to support high transaction volumes.
-                        </p>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between items-start gap-4">
-                          <span className="font-bold text-sm text-slate-200 uppercase">Investment Advisor & Insurance Mitra</span>
-                          <span className="text-[10px] font-mono text-orange-400 shrink-0 font-bold">2021 - PRESENT</span>
-                        </div>
-                        <span className="text-xs text-slate-500 block mb-2 font-bold uppercase">SBI Life Insurance Co. Ltd.</span>
-                        <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-                          Performing comprehensive personal financial modeling, wealth growth setups, Child future milestones plans, and assisting policyholders with death/medical claim processing audits.
                         </p>
                       </div>
 
@@ -197,7 +211,7 @@ export default function Resume() {
                     </h4>
                     <div>
                       <div className="flex justify-between items-start gap-4">
-                        <span className="font-bold text-xs sm:text-sm text-slate-200 uppercase">Bachelor of Engineering (B.E. Computer Science)</span>
+                        <span className="font-bold text-xs sm:text-sm text-slate-200 uppercase">Bachelor of Engineering (B-Tech. Computer Science)</span>
                         <span className="text-[10px] font-mono text-slate-400 shrink-0">Graduated</span>
                       </div>
                       <span className="text-xs text-slate-500">Certified Software Architect, Multi-frame OOP architectures</span>
@@ -213,10 +227,10 @@ export default function Resume() {
             {/* Bottom CV download trigger ribbon */}
             <div className="bg-[#05070A] px-6 py-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <span className="text-xs text-slate-500 font-medium text-center sm:text-left">
-                Get a clean copy of the detailed CV formatted for hiring and policy submissions.
+                Get a clean copy of the detailed CV formatted for hiring.
               </span>
               <motion.button
-                onClick={handlePrintCV}
+                onClick={handleDownloadResume}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-display font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/10 cursor-pointer w-full sm:w-auto text-center uppercase tracking-wider"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}

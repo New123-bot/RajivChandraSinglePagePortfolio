@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send, CheckCircle2, MessageSquare, ShieldAlert } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import emailjs from '@emailjs/browser';
+
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from 'firebase/firestore';
+
+import { db } from '../firebase';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -21,20 +30,87 @@ export default function Contact() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // const handleSubmit = (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   if (!formData.name || !formData.email || !formData.message) {
+  //     setErrorMessage('Please fill out the required fields.');
+  //     return;
+  //   }
+
+  //   setErrorMessage('');
+  //   setIsSubmitting(true);
+    
+  //   // Simulate real database form persistence/transmission
+  //   setTimeout(() => {
+  //     setIsSubmitting(false);
+  //     setSubmitSuccess(true);
+  //     setFormData({
+  //       name: '',
+  //       email: '',
+  //       phone: '',
+  //       category: 'tech-dev',
+  //       subject: '',
+  //       message: ''
+  //     });
+
+  //     // Clear announcement banner after 6 seconds
+  //     setTimeout(() => setSubmitSuccess(false), 6000);
+  //   }, 1500);
+  // };
+
+  const handleSubmit = async (
+    e: React.FormEvent
+  ) => {
+  
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
-      setErrorMessage('Please fill out the required fields.');
+  
+    if (
+      !formData.name ||
+      !formData.email ||
+      !formData.message
+    ) {
+  
+      setErrorMessage(
+        'Please fill out the required fields.'
+      );
+  
       return;
     }
-
-    setErrorMessage('');
-    setIsSubmitting(true);
-    
-    // Simulate real database form persistence/transmission
-    setTimeout(() => {
-      setIsSubmitting(false);
+  
+    try {
+  
+      setErrorMessage('');
+      setIsSubmitting(true);
+  
+      // 1. Save to Firestore
+  
+      await addDoc(
+        collection(db, 'contact_messages'),
+        {
+          ...formData,
+          createdAt: serverTimestamp(),
+          status: 'new'
+        }
+      );
+  
+      // 2. Send Email
+  
+      await emailjs.send(
+        'service_c9mjn4o',
+        'template_ymr3wdq',
+        {
+          from_name: formData.name,
+          from_email: formData.email,
+          phone: formData.phone,
+          category: formData.category,
+          subject: formData.subject,
+          message: formData.message
+        },
+        'Z3jI_fQhYVghT_uA-'
+      );
+  
       setSubmitSuccess(true);
+  
       setFormData({
         name: '',
         email: '',
@@ -43,10 +119,24 @@ export default function Contact() {
         subject: '',
         message: ''
       });
-
-      // Clear announcement banner after 6 seconds
-      setTimeout(() => setSubmitSuccess(false), 6000);
-    }, 1500);
+  
+      setTimeout(() => {
+        setSubmitSuccess(false);
+      }, 6000);
+  
+    } catch (error) {
+  
+      console.error(error);
+  
+      setErrorMessage(
+        'Failed to send inquiry. Please try again.'
+      );
+  
+    } finally {
+  
+      setIsSubmitting(false);
+  
+    }
   };
 
   return (
@@ -109,7 +199,7 @@ export default function Contact() {
                 <div className="leading-snug">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-500 uppercase">OFFICIAL EMAIL</span>
                   <a href="mailto:rajivchandra8999@gmail.com" className="font-sans font-semibold text-slate-200 hover:text-blue-400 transition-colors break-all text-sm mt-1 inline-block">
-                    rajivchandra8999@gmail.com
+                    rajivchandra7888@gmail.com
                   </a>
                 </div>
               </div>
@@ -122,7 +212,7 @@ export default function Contact() {
                 <div className="leading-snug">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-500 uppercase">SERVICE AREA</span>
                   <span className="font-sans font-semibold text-slate-200 mt-1 block text-sm">
-                    Bangalore / Karnataka, India
+                    Kottayam / Kerala, India
                   </span>
                   <span className="text-[10px] text-slate-500 mt-0.5 block font-mono">Available for Remote Global Architectures</span>
                 </div>
@@ -136,7 +226,7 @@ export default function Contact() {
                 <div className="leading-snug flex-1">
                   <span className="block font-mono text-[10px] tracking-wider text-slate-500 uppercase">TELEPHONE ADVICE</span>
                   <span className="font-sans font-semibold text-slate-200 mt-1 block text-sm">
-                    Consultation via WhatsApp & Mail
+                    Consultation via WhatsApp & Phone : 917902523841
                   </span>
                   <span className="text-[10px] text-slate-500 mt-0.5 block font-mono">Scheduled Callback Support Available</span>
                 </div>
@@ -153,7 +243,7 @@ export default function Contact() {
                 </div>
               </div>
               <motion.a
-                href="https://wa.me/919900000000" // Generic correct placeholder according to Guidelines
+                href="https://wa.me/917902523841" // Generic correct placeholder according to Guidelines
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-display font-bold text-xs transition-all w-full cursor-pointer shadow-lg shadow-orange-500/10 uppercase tracking-wider"

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+// import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, Lock, Unlock, AlertCircle, 
   Cpu, Layers, FolderGit2, Image as ImageIcon
@@ -9,6 +10,16 @@ import SkillsTab from './SkillsTab';
 import ServicesTab from './ServicesTab';
 import ProjectsTab from './ProjectsTab';
 import ProfileTab from './ProfileTab';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+import {
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from 'firebase/auth';
+
+import { auth } from '../firebase';
+
 
 interface AdminPanelProps {
   isOpen: boolean;
@@ -36,19 +47,133 @@ export default function AdminPanel({
   onUpdateProfileImage
 }: AdminPanelProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [passcode, setPasscode] = useState('');
+  // const [passcode, setPasscode] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   
   // Active Management Tab
   const [activeSubTab, setActiveSubTab] = useState<'skills' | 'services' | 'projects' | 'profile'>('skills');
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+
+    const fetchProfileImage = async () => {
+  
+      try {
+  
+        const docRef = doc(db, 'profile', 'mainProfile');
+  
+        const snapshot = await getDoc(docRef);
+  
+        if (snapshot.exists()) {
+  
+          const data = snapshot.data();
+  
+          onUpdateProfileImage(data.image || '');
+        }
+  
+      } catch (error) {
+  
+        console.error('Error fetching profile image:', error);
+      }
+    };
+  
+    fetchProfileImage();
+  
+  }, []);
+
+  useEffect(() => {
+
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (user) => {
+  
+        if (user) {
+  
+          const adminRef = doc(
+            db,
+            'admins',
+            user.uid
+          );
+  
+          const adminSnap =
+            await getDoc(adminRef);
+  
+          if (
+            adminSnap.exists() &&
+            adminSnap.data().role === 'admin' &&
+            adminSnap.data().active === true
+          ) {
+  
+            setIsAuthenticated(true);
+  
+          } else {
+  
+            setIsAuthenticated(false);
+          }
+  
+        } else {
+  
+          setIsAuthenticated(false);
+        }
+      }
+    );
+  
+    return () => unsubscribe();
+  
+  }, []);
+
+  const handleLogin = async (
+    e: React.FormEvent
+  ) => {
+  
     e.preventDefault();
-    if (passcode === 'admin123') {
-      setIsAuthenticated(true);
-      setAuthError('');
-    } else {
-      setAuthError('Incorrect system passcode. Attempt logged.');
+  
+    try {
+  
+      const userCredential =
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+  
+      const user = userCredential.user;
+
+      const adminRef = doc(
+        db,
+        'admins',
+        user.uid
+      );
+  
+      const adminSnap =
+        await getDoc(adminRef);
+  
+      if (
+        adminSnap.exists() &&
+        adminSnap.data().role === 'admin' &&
+        adminSnap.data().active === true
+      ) {
+  
+        setIsAuthenticated(true);
+        setAuthError('');
+  
+      } else {
+  
+        setAuthError(
+          'You are not authorized.'
+        );
+  
+        await signOut(auth);
+      }
+  
+    } catch (error) {
+  
+      console.error(error);
+  
+      setAuthError(
+        'Invalid email or password.'
+      );
     }
   };
 
@@ -91,23 +216,37 @@ export default function AdminPanel({
               <h3 className="font-display font-bold text-xl text-white uppercase">Authentication Required</h3>
               <p className="text-slate-400 text-xs sm:text-sm">
                 Enter the master manager credentials to modify card collections. 
-                <span className="block mt-1.5 font-mono text-blue-400 text-xs text-center select-all cursor-copy">
-                  Default Passcode: <strong className="underline font-bold bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/10">admin123</strong>
-                </span>
               </p>
             </div>
 
             <form onSubmit={handleLogin} className="w-full space-y-4">
-              <div className="relative">
-                <input 
-                  type="password"
-                  placeholder="Insert authorization passcode"
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/15 rounded-xl text-white text-center font-mono placeholder:text-slate-600 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all font-bold"
-                  autoFocus
-                />
-              </div>
+      
+                <div className="space-y-4">
+
+                {/* Email Input */}
+                <div className="relative">
+                  <input
+                    type="email"
+                    placeholder="Enter admin email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/15 rounded-xl text-white text-sm placeholder:text-slate-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all font-bold"
+                    autoFocus
+                  />
+                </div>
+
+                {/* Password Input */}
+                <div className="relative">
+                  <input
+                    type="password"
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/15 rounded-xl text-white text-sm placeholder:text-slate-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all font-bold"
+                  />
+                </div>
+
+                </div>
 
               {authError && (
                 <div className="flex items-center gap-2 px-3.5 py-2 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs justify-center animate-shake">
@@ -186,9 +325,15 @@ export default function AdminPanel({
                   <span>Session Live</span>
                 </div>
                 <button
-                  onClick={() => {
+                  
+                  onClick={async () => {
+
+                    await signOut(auth);
+                  
                     setIsAuthenticated(false);
-                    setPasscode('');
+                  
+                    setEmail('');
+                    setPassword('');
                   }}
                   className="py-2.5 rounded-xl bg-white/5 border border-white/5 text-slate-400 hover:text-white text-[10px] font-mono uppercase tracking-wider transition-all hover:bg-red-950/20 hover:text-red-400 hover:border-red-500/20 cursor-pointer"
                 >

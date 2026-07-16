@@ -89,7 +89,7 @@ export default function SBILife() {
             {/* Magnificent CTA button opens in new tab */}
             <div className="pt-6">
               <motion.a
-                href="https://your-sbilife-link.com"
+                href="https://rajeevchandrak992311236.lifemitra.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-4 cursor-pointer rounded-xl text-xs sm:text-sm font-display font-bold text-white bg-orange-600 hover:bg-orange-700 shadow-xl shadow-orange-500/10 group transition-all duration-300 w-full sm:w-auto text-center justify-center border border-orange-500/20 uppercase tracking-wider"

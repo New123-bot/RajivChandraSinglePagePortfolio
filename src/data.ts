@@ -27,18 +27,18 @@ export const SKILLS_DATA: Skill[] = [
 
 export const TIMELINE_DATA: TimelineEvent[] = [
   {
+    year: '2026 - Present',
+    role: 'Licensed SBILife Life Mitra Insurance Advisor',
+    company: 'SBI Life Insurance Co. Ltd.',
+    description: 'Advising individuals and businesses on personalized financial planning, long-term wealth preservation, child future plans, and complete family cover. Assisting clients with claim processing, policy renewals, and comprehensive safety audits with over 98% customer satisfaction.',
+    skills: ['SbiLife Products', 'Wealth Management', 'Risk Auditing', 'Retirement Advisory']
+  },
+  {
     year: '2023 - Present',
     role: 'Freelance Full Stack Web Developer & Tech Consultant',
     company: 'Rajeev Chandra Consulting',
     description: 'Developing high-concurrency custom Laravel and React platforms for local enterprises and global clients. Restructuring legacy systems, engineering complex admin frameworks, and providing custom database optimization.',
     skills: ['Laravel', 'React.js', 'MySQL', 'API Development', 'Tailwind CSS']
-  },
-  {
-    year: '2021 - Present',
-    role: 'Licensed SBILife Life Mitra Insurance Advisor',
-    company: 'SBI Life Insurance Co. Ltd.',
-    description: 'Advising individuals and businesses on personalized financial planning, long-term wealth preservation, child future plans, and complete family cover. Assisting clients with claim processing, policy renewals, and comprehensive safety audits with over 98% customer satisfaction.',
-    skills: ['SbiLife Products', 'Wealth Management', 'Risk Auditing', 'Retirement Advisory']
   },
   {
     year: '2019 - 2023',

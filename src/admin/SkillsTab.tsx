@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { Skill } from '../types';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc
+} from 'firebase/firestore';
+
+import { db } from '../firebase';
 
 interface SkillsTabProps {
   skills: Skill[];
@@ -17,32 +26,85 @@ export default function SkillsTab({ skills, onUpdateSkills }: SkillsTabProps) {
   });
 
   // Add Skill handler
-  const handleAddSkill = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!skillForm.name?.trim()) return;
-    
-    const newSkill: Skill = {
-      name: skillForm.name.trim(),
-      level: Number(skillForm.level) || 50,
-      category: skillForm.category || 'backend'
-    };
 
-    onUpdateSkills([...skills, newSkill]);
-    setSkillForm({ name: '', level: 80, category: 'backend' });
+  const handleAddSkill = async (e: React.FormEvent) => {
+    e.preventDefault();
+  
+    if (!skillForm.name?.trim()) return;
+  
+    try {
+      const newSkill = {
+        name: skillForm.name.trim(),
+        level: Number(skillForm.level) || 50,
+        category: skillForm.category || 'backend'
+      };
+  
+      // Add to Firestore
+      const docRef = await addDoc(collection(db, 'skills'), newSkill);
+  
+      // Update local state
+      onUpdateSkills([
+        ...skills,
+        {
+          id: docRef.id,
+          ...newSkill
+        }
+      ]);
+  
+      setSkillForm({
+        name: '',
+        level: 80,
+        category: 'backend'
+      });
+  
+    } catch (error) {
+      console.error('Error adding skill:', error);
+    }
   };
 
   // Update Skill handler
-  const handleUpdateSkill = (index: number, updatedSkill: Skill) => {
-    const nextList = [...skills];
-    nextList[index] = updatedSkill;
-    onUpdateSkills(nextList);
-    setEditingIndex(null);
+
+  const handleUpdateSkill = async (
+    skillId: string,
+    updatedSkill: Skill
+  ) => {
+    try {
+      const skillRef = doc(db, 'skills', skillId);
+  
+      await updateDoc(skillRef, {
+        name: updatedSkill.name,
+        level: updatedSkill.level,
+        category: updatedSkill.category
+      });
+  
+      const nextList = skills.map(skill =>
+        skill.id === skillId ? updatedSkill : skill
+      );
+  
+      onUpdateSkills(nextList);
+  
+      setEditingIndex(null);
+  
+    } catch (error) {
+      console.error('Error updating skill:', error);
+    }
   };
 
   // Delete Skill handler
-  const handleDeleteSkill = (index: number) => {
-    const filtered = skills.filter((_, i) => i !== index);
-    onUpdateSkills(filtered);
+
+  const handleDeleteSkill = async (skillId: string) => {
+    try {
+      await deleteDoc(doc(db, 'skills', skillId));
+  
+      const filtered = skills.filter(
+        skill => skill.id !== skillId
+      );
+  
+      onUpdateSkills(filtered);
+  
+    } catch (error) {
+      console.error('Error deleting skill:', error);
+    }
   };
 
   return (
@@ -113,7 +175,8 @@ export default function SkillsTab({ skills, onUpdateSkills }: SkillsTabProps) {
             const isEditing = editingIndex === index;
             return (
               <div 
-                key={index} 
+                // key={index} 
+                key={skill.id}
                 className="p-3 bg-white/5 scroll-light-border border border-white/5 rounded-xl hover:border-white/10 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
                 {isEditing ? (
@@ -145,7 +208,13 @@ export default function SkillsTab({ skills, onUpdateSkills }: SkillsTabProps) {
                     </select>
                     <div className="sm:col-span-2 flex gap-1 justify-end">
                       <button 
-                        onClick={() => handleUpdateSkill(index, skillForm as Skill)}
+                        // onClick={() => handleUpdateSkill(index, skillForm as Skill)}
+                        onClick={() =>
+                          handleUpdateSkill(skill.id!, {
+                            ...skill,
+                            ...skillForm
+                          } as Skill)
+                        }
                         className="p-1 px-2 rounded bg-green-500/20 text-green-400 border border-green-500/25 hover:bg-green-500 hover:text-white transition-colors cursor-pointer text-[10px] font-bold uppercase"
                       >
                         Accept
@@ -181,7 +250,8 @@ export default function SkillsTab({ skills, onUpdateSkills }: SkillsTabProps) {
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => handleDeleteSkill(index)}
+                          // onClick={() => handleDeleteSkill(index)}
+                          onClick={() => handleDeleteSkill(skill.id!)}
                           className="p-1.5 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-all cursor-pointer"
                           title="Delete skill item"
                         >

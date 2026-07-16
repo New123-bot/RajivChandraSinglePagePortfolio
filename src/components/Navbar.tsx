@@ -35,18 +35,36 @@ export default function Navbar({ activeSection, onOpenAdmin }: NavbarProps) {
     { name: 'Contact', href: '#contact' }
   ];
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
     e.preventDefault();
-    setIsOpen(false);
+  
     const targetElement = document.querySelector(href);
+  
     if (targetElement) {
-      const offset = 80; // height of sticky navbar
-      const elementPosition = targetElement.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.scrollY - offset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+  
+      // Close mobile menu first
+      setIsOpen(false);
+  
+      // Wait for drawer animation to finish
+      setTimeout(() => {
+  
+        const navbar = document.getElementById('top-navbar');
+        const navbarHeight = navbar ? navbar.offsetHeight : 80;
+  
+        const elementTop =
+          targetElement.getBoundingClientRect().top + window.scrollY;
+  
+        const offsetPosition = elementTop - navbarHeight;
+  
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth',
+        });
+  
+      }, 300); // matches drawer animation duration
     }
   };
 
@@ -86,25 +104,26 @@ export default function Navbar({ activeSection, onOpenAdmin }: NavbarProps) {
           </motion.a>
 
           {/* Nav Actions (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-1.5 bg-white/5 p-1 px-2 rounded-full border border-white/5">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
-              return (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  className={`px-4 py-2 text-[11px] font-display font-semibold uppercase tracking-wider rounded-full cursor-pointer transition-all duration-300 ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-900/10'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'
-                  }`}
-                >
-                  {link.name}
-                </a>
-              );
-            })}
-          </nav>
+            <nav className="hidden lg:flex items-center gap-1 bg-white/5 p-1 px-2 rounded-full border border-white/5 min-w-0">
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.href.substring(1);
+
+                return (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    onClick={(e) => handleLinkClick(e, link.href)}
+                    className={`px-4 py-2 whitespace-nowrap shrink-0 text-[11px] font-display font-semibold uppercase tracking-wider rounded-full cursor-pointer transition-all duration-300 ${
+                      isActive
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-900/10'
+                        : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'
+                    }`}
+                  >
+                    {link.name}
+                  </a>
+                );
+              })}
+            </nav>
 
           {/* Quick CTA Actions */}
           <div className="hidden lg:flex items-center gap-3">

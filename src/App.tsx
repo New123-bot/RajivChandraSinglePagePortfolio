@@ -16,12 +16,19 @@ import Resume from './components/Resume';
 import Testimonials from './components/Testimonials';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import WhatsAppButton from './components/WhatsAppButton';
 import ScrollToTop from './components/ScrollToTop';
 import AdminPanel from './admin/AdminPanel';
 
 import { Sparkles, ShieldCheck } from 'lucide-react';
-import { SKILLS_DATA, SERVICES_DATA, PORTFOLIO_DATA } from './data';
+import { SERVICES_DATA, PORTFOLIO_DATA } from './data';
 import { Skill, ServiceItem, ProjectItem } from './types';
+import { db } from './firebase';
+
+import {
+  collection,
+  getDocs
+} from 'firebase/firestore';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -29,32 +36,32 @@ export default function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
   // Synced local and persistent states for customizable items
-  const [skills, setSkills] = useState<Skill[]>(() => {
-    try {
-      const saved = localStorage.getItem('rajeev_skills');
-      return saved ? JSON.parse(saved) : SKILLS_DATA;
-    } catch {
-      return SKILLS_DATA;
-    }
-  });
 
-  const [services, setServices] = useState<ServiceItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('rajeev_services');
-      return saved ? JSON.parse(saved) : SERVICES_DATA;
-    } catch {
-      return SERVICES_DATA;
-    }
-  });
+  const [skills, setSkills] = useState<Skill[]>([]);
 
-  const [projects, setProjects] = useState<ProjectItem[]>(() => {
+  const fetchSkills = async () => {
     try {
-      const saved = localStorage.getItem('rajeev_projects');
-      return saved ? JSON.parse(saved) : PORTFOLIO_DATA;
-    } catch {
-      return PORTFOLIO_DATA;
+  
+      const querySnapshot = await getDocs(
+        collection(db, 'skills')
+      );
+  
+      const firebaseSkills: Skill[] =
+        querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...(doc.data() as Omit<Skill, 'id'>)
+        }));
+  
+      setSkills(firebaseSkills);
+  
+    } catch (error) {
+      console.error('Error fetching skills:', error);
     }
-  });
+  };
+
+  const [services, setServices] = useState<ServiceItem[]>([]);
+
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
 
   const [profileImage, setProfileImage] = useState<string>(() => {
     try {
@@ -67,17 +74,16 @@ export default function App() {
 
   const handleUpdateSkills = (newSkills: Skill[]) => {
     setSkills(newSkills);
-    localStorage.setItem('rajeev_skills', JSON.stringify(newSkills));
   };
 
   const handleUpdateServices = (newServices: ServiceItem[]) => {
     setServices(newServices);
-    localStorage.setItem('rajeev_services', JSON.stringify(newServices));
   };
 
-  const handleUpdateProjects = (newProjects: ProjectItem[]) => {
+  const handleUpdateProjects = (
+    newProjects: ProjectItem[]
+  ) => {
     setProjects(newProjects);
-    localStorage.setItem('rajeev_projects', JSON.stringify(newProjects));
   };
 
   const handleUpdateProfileImage = (newImage: string) => {
@@ -85,12 +91,72 @@ export default function App() {
     localStorage.setItem('rajeev_profile_image', newImage);
   };
 
-  // Simulated Startup loading sequence (Adds massive premium polished vibe)
   useEffect(() => {
+
+    fetchSkills();
+  
     const timer = setTimeout(() => {
       setLoading(false);
     }, 1800);
+  
     return () => clearTimeout(timer);
+  
+  }, []);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const querySnapshot = await getDocs(
+          collection(db, 'services')
+        );
+  
+        const fetchedServices: ServiceItem[] =
+          querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...(doc.data() as Omit<ServiceItem, 'id'>)
+          }));
+  
+        setServices(fetchedServices);
+  
+      } catch (error) {
+        console.error('Error fetching services:', error);
+      }
+    };
+  
+    fetchServices();
+  }, []);
+
+  useEffect(() => {
+
+    const fetchProjects = async () => {
+  
+      try {
+  
+        const querySnapshot = await getDocs(
+          collection(db, 'projects')
+        );
+  
+        const firebaseProjects: ProjectItem[] =
+          querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...(doc.data() as Omit<ProjectItem, 'id'>)
+          }));
+  
+        setProjects(firebaseProjects);
+  
+      } catch (error) {
+  
+        console.error(
+          'Error fetching projects:',
+          error
+        );
+  
+      }
+  
+    };
+  
+    fetchProjects();
+  
   }, []);
 
   // Performance-optimized Scroll-Spy Intersection Observer
@@ -121,6 +187,9 @@ export default function App() {
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, [loading]);
+
+  // Temporary Section Toggles
+  const SHOW_TESTIMONIALS = false;
 
   return (
     <div className="relative text-slate-100 bg-[#05070A] min-h-screen selection:bg-blue-500/30 selection:text-white">
@@ -197,12 +266,13 @@ export default function App() {
               <Portfolio projects={projects} />
               <SBILife />
               <Resume />
-              <Testimonials />
+              {SHOW_TESTIMONIALS && <Testimonials />}
               <Contact />
             </main>
 
             {/* Footer and Floats */}
             <Footer onOpenAdmin={() => setIsAdminOpen(true)} />
+            <WhatsAppButton />
             <ScrollToTop />
 
             {/* Admin Console Control Panel */}

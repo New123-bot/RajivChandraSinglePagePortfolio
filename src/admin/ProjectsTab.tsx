@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { ProjectItem } from '../types';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc
+} from 'firebase/firestore';
+
+import { db } from '../firebase';
 
 interface ProjectsTabProps {
   projects: ProjectItem[];
@@ -22,30 +31,58 @@ export default function ProjectsTab({ projects, onUpdateProjects }: ProjectsTabP
 
   const projectMockupTypes = ['real-estate-web', 'job-portal', 'doctor-appointment', 'ecommerce-web', 'erp-app', 'business-mockup'];
 
-  // Add Project handler
-  const handleAddProject = (e: React.FormEvent) => {
+  const handleAddProject = async (e: React.FormEvent) => {
     e.preventDefault();
+  
     if (!projectForm.title?.trim()) return;
-
-    const tagsArray = tagsInput
-      .split(',')
-      .map(t => t.trim())
-      .filter(t => t.length > 0);
-
-    const newProject: ProjectItem = {
-      id: `project-${Date.now()}`,
-      title: projectForm.title.trim(),
-      category: projectForm.category || 'React.js, Tailwind',
-      description: projectForm.description || '',
-      tags: tagsArray.length > 0 ? tagsArray : ['React', 'Web App'],
-      image: projectForm.image || 'business-mockup',
-      liveUrl: projectForm.liveUrl || undefined,
-      githubUrl: projectForm.githubUrl || undefined
-    };
-
-    onUpdateProjects([...projects, newProject]);
-    setProjectForm({ title: '', category: '', description: '', tags: [], image: 'business-mockup', liveUrl: '', githubUrl: '' });
-    setTagsInput('');
+  
+    try {
+      const tagsArray = tagsInput
+        .split(',')
+        .map(t => t.trim())
+        .filter(t => t.length > 0);
+  
+      const newProject = {
+        title: projectForm.title.trim(),
+        category: projectForm.category || 'React.js, Tailwind',
+        description: projectForm.description || '',
+        tags: tagsArray.length > 0 ? tagsArray : ['React', 'Web App'],
+        image: projectForm.image || 'business-mockup',
+        liveUrl: projectForm.liveUrl || '',
+        githubUrl: projectForm.githubUrl || ''
+      };
+  
+      // ADD TO FIRESTORE
+      const docRef = await addDoc(
+        collection(db, 'projects'),
+        newProject
+      );
+  
+      // UPDATE UI
+      onUpdateProjects([
+        ...projects,
+        {
+          id: docRef.id,
+          ...newProject
+        }
+      ]);
+  
+      // RESET FORM
+      setProjectForm({
+        title: '',
+        category: '',
+        description: '',
+        tags: [],
+        image: 'business-mockup',
+        liveUrl: '',
+        githubUrl: ''
+      });
+  
+      setTagsInput('');
+  
+    } catch (error) {
+      console.error('Error adding project:', error);
+    }
   };
 
   const handleStartEditProject = (project: ProjectItem) => {
@@ -54,37 +91,74 @@ export default function ProjectsTab({ projects, onUpdateProjects }: ProjectsTabP
     setTagsInput(project.tags.join(', '));
   };
 
-  const handleSaveProjectEdit = (id: string) => {
-    const tagsArray = tagsInput
-      .split(',')
-      .map(t => t.trim())
-      .filter(t => t.length > 0);
-
-    const nextList = projects.map(proj => {
-      if (proj.id === id) {
-        return {
-          ...proj,
-          title: projectForm.title?.trim() || proj.title,
-          category: projectForm.category || proj.category,
-          description: projectForm.description || proj.description,
-          tags: tagsArray.length > 0 ? tagsArray : proj.tags,
-          image: projectForm.image || proj.image,
-          liveUrl: projectForm.liveUrl || undefined,
-          githubUrl: projectForm.githubUrl || undefined
-        };
-      }
-      return proj;
-    });
-
-    onUpdateProjects(nextList);
-    setEditingId(null);
-    setProjectForm({ title: '', category: '', description: '', tags: [], image: 'business-mockup', liveUrl: '', githubUrl: '' });
-    setTagsInput('');
+  const handleSaveProjectEdit = async (id: string) => {
+    try {
+      const tagsArray = tagsInput
+        .split(',')
+        .map(t => t.trim())
+        .filter(t => t.length > 0);
+  
+      const updatedProject = {
+        title: projectForm.title?.trim() || '',
+        category: projectForm.category || '',
+        description: projectForm.description || '',
+        tags: tagsArray,
+        image: projectForm.image || 'business-mockup',
+        liveUrl: projectForm.liveUrl || '',
+        githubUrl: projectForm.githubUrl || ''
+      };
+  
+      // FIRESTORE UPDATE
+      const projectRef = doc(db, 'projects', id);
+  
+      await updateDoc(projectRef, updatedProject);
+  
+      // UPDATE UI
+      const nextList = projects.map(project =>
+        project.id === id
+          ? {
+              id,
+              ...updatedProject
+            }
+          : project
+      );
+  
+      onUpdateProjects(nextList);
+  
+      setEditingId(null);
+  
+      setProjectForm({
+        title: '',
+        category: '',
+        description: '',
+        tags: [],
+        image: 'business-mockup',
+        liveUrl: '',
+        githubUrl: ''
+      });
+  
+      setTagsInput('');
+  
+    } catch (error) {
+      console.error('Error updating project:', error);
+    }
   };
 
-  const handleDeleteProject = (id: string) => {
-    const filtered = projects.filter(proj => proj.id !== id);
-    onUpdateProjects(filtered);
+  const handleDeleteProject = async (id: string) => {
+    try {
+      // DELETE FROM FIRESTORE
+      await deleteDoc(doc(db, 'projects', id));
+  
+      // UPDATE UI
+      const filtered = projects.filter(
+        project => project.id !== id
+      );
+  
+      onUpdateProjects(filtered);
+  
+    } catch (error) {
+      console.error('Error deleting project:', error);
+    }
   };
 
   return (

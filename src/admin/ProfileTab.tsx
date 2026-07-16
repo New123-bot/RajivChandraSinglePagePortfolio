@@ -1,5 +1,7 @@
 import React from 'react';
 import { Check, Image as ImageIcon } from 'lucide-react';
+import { doc, setDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 
 interface ProfileTabProps {
   profileImage: string;
@@ -7,6 +9,59 @@ interface ProfileTabProps {
 }
 
 export default function ProfileTab({ profileImage, onUpdateProfileImage }: ProfileTabProps) {
+  const uploadToCloudinary = async (file: File) => {
+    try {
+  
+      const formData = new FormData();
+  
+      formData.append('file', file);
+  
+      formData.append(
+        'upload_preset',
+        import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+      );
+  
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${
+          import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+        }/image/upload`,
+        {
+          method: 'POST',
+          body: formData
+        }
+      );
+  
+      const data = await response.json();
+  
+      return data.secure_url;
+  
+    } catch (error) {
+  
+      console.error('Cloudinary upload error:', error);
+  
+      return null;
+    }
+  };
+
+  const saveProfileImage = async (imageUrl: string) => {
+
+    try {
+  
+      await setDoc(
+        doc(db, 'profile', 'mainProfile'),
+        {
+          image: imageUrl
+        }
+      );
+  
+      onUpdateProfileImage(imageUrl);
+  
+    } catch (error) {
+  
+      console.error('Error saving profile image:', error);
+    }
+  };
+
   return (
     <div className="space-y-8 animate-fadeIn text-left">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -41,20 +96,35 @@ export default function ProfileTab({ profileImage, onUpdateProfileImage }: Profi
                   type="file" 
                   accept="image/*"
                   className="hidden" 
-                  onChange={(e) => {
+                  onChange={async (e) => {
+
                     const file = e.target.files?.[0];
+                  
                     if (file) {
+                  
                       if (file.size > 2.5 * 1024 * 1024) {
-                        alert("Image is too large. Keep it under 2.5MB to stay within safe LocalStorage limits.");
+                  
+                        alert("Image is too large.");
                         return;
                       }
-                      const reader = new FileReader();
-                      reader.onloadend = () => {
-                        if (typeof reader.result === 'string') {
-                          onUpdateProfileImage(reader.result);
+                  
+                      try {
+                  
+                        const imageUrl = await uploadToCloudinary(file);
+                  
+                        if (imageUrl) {
+                  
+                          await saveProfileImage(imageUrl);
+                  
+                          alert('Image uploaded successfully!');
                         }
-                      };
-                      reader.readAsDataURL(file);
+                  
+                      } catch (error) {
+                  
+                        console.error(error);
+                  
+                        alert('Upload failed');
+                      }
                     }
                   }}
                 />
@@ -74,7 +144,15 @@ export default function ProfileTab({ profileImage, onUpdateProfileImage }: Profi
                   type="text" 
                   placeholder="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=crop&w=300&h=300"
                   value={profileImage.startsWith('data:') ? '' : profileImage}
-                  onChange={(e) => onUpdateProfileImage(e.target.value)}
+                  // onChange={(e) => onUpdateProfileImage(e.target.value)}
+                  onChange={async (e) => {
+
+                    const imageUrl = e.target.value;
+                  
+                    onUpdateProfileImage(imageUrl);
+                  
+                    await saveProfileImage(imageUrl);
+                  }}
                   className="flex-1 px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 placeholder:text-slate-600 font-mono"
                 />
                 {profileImage && !profileImage.startsWith('data:') && (
@@ -106,7 +184,13 @@ export default function ProfileTab({ profileImage, onUpdateProfileImage }: Profi
                 <button
                   key={avatar.name}
                   type="button"
-                  onClick={() => onUpdateProfileImage(avatar.url)}
+                  // onClick={() => onUpdateProfileImage(avatar.url)}
+                  onClick={async () => {
+
+                    onUpdateProfileImage(avatar.url);
+                  
+                    await saveProfileImage(avatar.url);
+                  }}
                   className={`p-2.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
                     profileImage === avatar.url 
                       ? 'bg-blue-500/10 border-blue-500/30 text-white' 
@@ -129,7 +213,13 @@ export default function ProfileTab({ profileImage, onUpdateProfileImage }: Profi
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => onUpdateProfileImage('')}
+              // onClick={() => onUpdateProfileImage('')}
+              onClick={async () => {
+
+                onUpdateProfileImage('');
+              
+                await saveProfileImage('');
+              }}
               className="flex-1 py-3 px-4 rounded-xl bg-orange-600/10 border border-orange-500/20 hover:bg-orange-500 hover:text-white text-orange-400 text-xs font-display font-medium uppercase tracking-wider text-center transition-all cursor-pointer"
             >
               Reset to Monogram initials (RK)

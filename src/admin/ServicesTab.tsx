@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { ServiceItem } from '../types';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc
+} from 'firebase/firestore';
+
+import { db } from '../firebase';
+
 
 interface ServicesTabProps {
   services: ServiceItem[];
@@ -20,29 +30,58 @@ export default function ServicesTab({ services, onUpdateServices }: ServicesTabP
 
   // Icon selections for services
   const availableIcons = ['Globe', 'Layers', 'LayoutDashboard', 'Code', 'Cpu', 'HeartHandshake', 'ShieldAlert', 'TrendingUp'];
-
-  // Add Service handler
-  const handleAddService = (e: React.FormEvent) => {
+ 
+  const handleAddService = async (e: React.FormEvent) => {
     e.preventDefault();
+  
     if (!serviceForm.title?.trim()) return;
-
-    const benefitsArray = benefitInput
-      .split(',')
-      .map(b => b.trim())
-      .filter(b => b.length > 0);
-
-    const newService: ServiceItem = {
-      id: `service-${Date.now()}`,
-      title: serviceForm.title.trim(),
-      description: serviceForm.description || '',
-      icon: serviceForm.icon || 'Code',
-      category: serviceForm.category || 'tech',
-      benefits: benefitsArray.length > 0 ? benefitsArray : ['Expert consultant implementation', 'Secured reliability']
-    };
-
-    onUpdateServices([...services, newService]);
-    setServiceForm({ title: '', description: '', icon: 'Code', category: 'tech', benefits: [] });
-    setBenefitInput('');
+  
+    try {
+      const benefitsArray = benefitInput
+        .split(',')
+        .map(b => b.trim())
+        .filter(b => b.length > 0);
+  
+      const newService = {
+        title: serviceForm.title.trim(),
+        description: serviceForm.description || '',
+        icon: serviceForm.icon || 'Code',
+        category: serviceForm.category || 'tech',
+        benefits:
+          benefitsArray.length > 0
+            ? benefitsArray
+            : ['Expert consultant implementation']
+      };
+  
+      // Save to Firestore
+      const docRef = await addDoc(
+        collection(db, 'services'),
+        newService
+      );
+  
+      // Update local state
+      onUpdateServices([
+        ...services,
+        {
+          id: docRef.id,
+          ...newService
+        }
+      ]);
+  
+      // Reset form
+      setServiceForm({
+        title: '',
+        description: '',
+        icon: 'Code',
+        category: 'tech',
+        benefits: []
+      });
+  
+      setBenefitInput('');
+  
+    } catch (error) {
+      console.error('Error adding service:', error);
+    }
   };
 
   const handleStartEditService = (service: ServiceItem) => {
@@ -51,35 +90,70 @@ export default function ServicesTab({ services, onUpdateServices }: ServicesTabP
     setBenefitInput(service.benefits.join(', '));
   };
 
-  const handleSaveServiceEdit = (id: string) => {
-    const benefitsArray = benefitInput
-      .split(',')
-      .map(b => b.trim())
-      .filter(b => b.length > 0);
-
-    const nextList = services.map(srv => {
-      if (srv.id === id) {
-        return {
-          ...srv,
-          title: serviceForm.title?.trim() || srv.title,
-          description: serviceForm.description || srv.description,
-          icon: serviceForm.icon || srv.icon,
-          category: serviceForm.category || srv.category,
-          benefits: benefitsArray.length > 0 ? benefitsArray : srv.benefits
-        };
-      }
-      return srv;
-    });
-
-    onUpdateServices(nextList);
-    setEditingId(null);
-    setServiceForm({ title: '', description: '', icon: 'Code', category: 'tech', benefits: [] });
-    setBenefitInput('');
+  const handleSaveServiceEdit = async (id: string) => {
+    try {
+      const benefitsArray = benefitInput
+        .split(',')
+        .map(b => b.trim())
+        .filter(b => b.length > 0);
+  
+      const updatedService = {
+        title: serviceForm.title?.trim() || '',
+        description: serviceForm.description || '',
+        icon: serviceForm.icon || 'Code',
+        category: serviceForm.category || 'tech',
+        benefits: benefitsArray
+      };
+  
+      // Update Firestore
+      const serviceRef = doc(db, 'services', id);
+  
+      await updateDoc(serviceRef, updatedService);
+  
+      // Update local state
+      const nextList = services.map(service =>
+        service.id === id
+          ? {
+              ...service,
+              ...updatedService
+            }
+          : service
+      );
+  
+      onUpdateServices(nextList);
+  
+      setEditingId(null);
+  
+      setServiceForm({
+        title: '',
+        description: '',
+        icon: 'Code',
+        category: 'tech',
+        benefits: []
+      });
+  
+      setBenefitInput('');
+  
+    } catch (error) {
+      console.error('Error updating service:', error);
+    }
   };
 
-  const handleDeleteService = (id: string) => {
-    const filtered = services.filter(srv => srv.id !== id);
-    onUpdateServices(filtered);
+  const handleDeleteService = async (id: string) => {
+    try {
+      // Delete from Firestore
+      await deleteDoc(doc(db, 'services', id));
+  
+      // Update local state
+      const filtered = services.filter(
+        service => service.id !== id
+      );
+  
+      onUpdateServices(filtered);
+  
+    } catch (error) {
+      console.error('Error deleting service:', error);
+    }
   };
 
   return (

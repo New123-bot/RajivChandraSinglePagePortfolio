@@ -1,6 +1,7 @@
 export interface Skill {
+  id?: string;
   name: string;
-  level: number; // percentage 0-100
+  level: number;
   category: 'frontend' | 'backend' | 'database' | 'other' | 'insurance';
 }
 
@@ -13,21 +14,22 @@ export interface TimelineEvent {
 }
 
 export interface ServiceItem {
-  id: string;
+  id?: string;
   title: string;
   description: string;
-  icon: string; // Lucide icon name
+  icon: string;
   category: 'tech' | 'insurance';
   benefits: string[];
 }
 
+
 export interface ProjectItem {
-  id: string;
+  id?: string;
   title: string;
   category: string;
   description: string;
   tags: string[];
-  image: string; // descriptive fallback patterns or simulated screen
+  image: string;
   liveUrl?: string;
   githubUrl?: string;
 }
